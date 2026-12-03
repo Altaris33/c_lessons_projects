@@ -65,6 +65,43 @@ void print_header() {
     printf("Word\t\tCount\n");
 }
 
+char *read_sentence()
+{
+    size_t capacity = 16;
+    size_t len = 0;
+    char *text = malloc(capacity);
+
+    if(text == NULL)
+    {
+        return NULL;
+    }
+
+    printf("Enter the words to be scanned: ");
+
+    int ch;
+
+    while((ch = getchar()) != '\n' && ch != EOF)
+    {
+        if (len + 1 >= capacity)
+        {
+            size_t new_capacity = capacity * 2;
+            char *temp = realloc(text, new_capacity);
+            if (temp == NULL)
+            {
+                free(text);
+                printf("read_sentence(): Failed to resize the buffer.\n");
+                return NULL;
+            }
+            text = temp;
+            capacity = new_capacity;
+        }
+        text[len] = (char) ch;
+        len++;
+    }
+    text[len] = '\0';
+    return text;
+}
+
 
 int main(){
 
@@ -96,7 +133,14 @@ int main(){
     size_t word_count = 0;
     size_t word_start;
     char *words[40];
-    char sentence[] = "hello  wonderful world ! My cat is a cat, not a dog.";
+    char *sentence = read_sentence();
+    if (sentence == NULL)
+    {
+        printf("Failed to read and allocate the words.\n");
+        return 1;
+    }
+    
+  
     size_t i = 0;
 
     /* allocate space for each word */
