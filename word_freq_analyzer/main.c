@@ -99,6 +99,7 @@ char *read_sentence()
         len++;
     }
     text[len] = '\0';
+    printf("%s\n", text);
     return text;
 }
 
@@ -108,52 +109,30 @@ int main(){
     printf("Word Frequency Analyzer: ON\n");
     printf("-----------------------------\n");
 
-    // 39 bytes + the NULL character
-    /*char input[40];
-    printf("Please enter text to analyze: ");
-
-    if (fgets(input, sizeof input, stdin) == NULL)
-    {
-        printf("Something went wrong with input.\n");
-        return -1;
-    }
-    printf("%s\n", input);
-
-    // Iterate over the string
-    for (size_t i = 0; i < strlen(input); i++)
-    {
-        printf("%c ", input[i]);
-    }
-    */
-
-//  i          -> walks through the entire sentence
-//  word_start -> remembers the start of a word
-//  word_count -> selects which word you're storing
-//  j          -> walks through characters while copying that word
     size_t word_count = 0;
     size_t word_start;
-    char *words[40];
+    size_t capacity = 16;
+    char **words = malloc(capacity * sizeof (*words));
+
+    if (words == NULL)
+    {
+        return 1;
+    }
+    
     char *sentence = read_sentence();
     if (sentence == NULL)
     {
         printf("Failed to read and allocate the words.\n");
         return 1;
     }
-    
   
     size_t i = 0;
 
-    /* allocate space for each word */
-    for (int k = 0; k < 40; k++)
-    {
-        words[k] = malloc(50 * sizeof(char));
-    }
-
     while (sentence[i] != '\0')
     {
-        /* current character is a space */
         while (sentence[i] == ' ')
         {
+            printf("space found\n");
             ++i;
         }
         word_start = i;
@@ -161,37 +140,34 @@ int main(){
         /* current character belongs to a word, search for the end of it */
         while (sentence[i] != 0x20 && sentence[i] != '\0')
         {
-            // TODO : to fix - causes seg fault
-            /*if (sentence[i] == ',' || sentence[i] == '!' || sentence[i] == '.')
-            {
-                break;
-            }*/
+            printf("currently in word: at sentence[%zu]: %c\n", i, sentence[i]);
             ++i;
         }
         
         /* now copy from word_start up to i: len = i - word_start */
-        for (size_t j = 0; j < i - word_start; j++)
+        char *word = malloc((i - word_start) + 1);
+        if (word == NULL)
         {
-            words[word_count][j] = sentence[word_start + j];
+            printf("Failed to create the current word.\n");
+            return 1;
         }
 
-        /* add '\0'*/
-        words[word_count][i - word_start] = '\0';
+        for (size_t j = 0; j < i - word_start; j++)
+        {
+            word[j] = sentence[word_start + j];
+        }
+        word[i - word_start] = '\0';
 
-        /* increment word count */
+        // store the copied word into the global array of words
+        // add the '\0' character
+        words[word_count] = word;
         word_count++;
     }
- 
 
     // traverse the array of words
     // compare each word 
     // when two words are equal : increment the counter for that word
     // unique word will have a counter = 1 by the end of the traversal
-     /* Iterate through the words */
-    /*for (int i = 0; i < word_count; i++)
-    {
-        
-    }*/
     
     
     print_header();
